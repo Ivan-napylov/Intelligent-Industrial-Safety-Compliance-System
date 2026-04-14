@@ -1,0 +1,40 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+env/
+venv/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+media/
+staticfiles/
+.env
+.env.*
+
+# Node / React
+node_modules/
+/frontend/build/
+npm-debug.log*
+
+# AI weights (large files — download separately)
+backend/weights/*.pt
+backend/weights/*.onnx
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Test artifacts
+htmlcov/
+.coverage
+.pytest_cache/

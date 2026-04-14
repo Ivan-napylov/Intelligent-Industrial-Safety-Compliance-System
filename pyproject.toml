@@ -1,0 +1,11 @@
+[project]
+name = "diploma"
+version = "1.0.0"
+description = "Intelligent Industrial Safety Compliance System — PPE Detection"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+# This root pyproject.toml is for the repo itself.
+# The actual backend dependencies are in backend/pyproject.toml
+# Run `cd backend && uv sync` to install backend dependencies.

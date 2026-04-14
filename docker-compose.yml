@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: safety_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["sh", "-c", "echo 'Waiting for DB...' && while ! .venv/bin/python -c 'import psycopg2; psycopg2.connect(host=\"db\", dbname=\"safety_db\", user=\"postgres\", password=\"postgres\")' 2>/dev/null; do sleep 1; done && echo 'DB ready!' && .venv/bin/python manage.py migrate --noinput && .venv/bin/python manage.py collectstatic --noinput && .venv/bin/python init_users.py && .venv/bin/daphne -b 0.0.0.0 -p 8000 config.asgi:application"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SECRET_KEY: django-insecure-change-me-in-production-xyz-123456789-abc
+      DEBUG: "True"
+      DB_HOST: db
+      DB_NAME: safety_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_PORT: "5432"
+      REDIS_HOST: redis
+      ALLOWED_HOSTS: "*"
+      AI_MODEL_PATH: weights/ppe_yolov8.pt
+      AI_CONFIDENCE_THRESHOLD: "0.5"
+    volumes:
+      - ./backend/media:/app/media
+      - ./backend/weights:/app/weights
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
