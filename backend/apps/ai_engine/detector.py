@@ -20,8 +20,24 @@ _active_detectors = {}
 
 
 class PPEDetector:
-    PPE_CLASSES = ['helmet', 'vest', 'goggles', 'gloves', 'boots', 'mask', 'no-helmet', 'no-vest']
-    VIOLATION_CLASSES = ['no-helmet', 'no-vest']
+    # Exact class names from the trained PPE model
+    PPE_CLASSES = {
+        0: 'Fall-Detected',
+        1: 'Gloves',
+        2: 'Goggles',
+        3: 'Hardhat',
+        4: 'Ladder',
+        5: 'Mask',
+        6: 'NO-Gloves',
+        7: 'NO-Goggles',
+        8: 'NO-Hardhat',
+        9: 'NO-Mask',
+        10: 'NO-Safety Vest',
+        11: 'Person',
+        12: 'Safety Cone',
+        13: 'Safety Vest',
+    }
+    VIOLATION_CLASSES = {'Fall-Detected', 'NO-Gloves', 'NO-Goggles', 'NO-Hardhat', 'NO-Mask', 'NO-Safety Vest'}
 
     def __init__(self, model_path='weights/ppe_yolov8.pt', confidence_threshold=0.5):
         self.model_path = model_path
@@ -54,19 +70,32 @@ class PPEDetector:
 
         violations = []
         try:
-            results = self.model(frame, conf=self.confidence_threshold)
-            for result in results:
+            # Run with low threshold to reliably detect Person
+            all_results = self.model(frame, conf=0.3)
+
+            # Person-first: skip frame if no person is visible
+            person_detected = any(
+                self.PPE_CLASSES.get(int(box.cls[0])) == 'Person'
+                for result in all_results
+                for box in result.boxes
+            )
+            if not person_detected:
+                return []
+
+            # Only look for violations at the configured confidence threshold
+            for result in all_results:
                 for box in result.boxes:
+                    if float(box.conf[0]) < self.confidence_threshold:
+                        continue
                     class_idx = int(box.cls[0])
-                    if class_idx < len(self.PPE_CLASSES):
-                        cls_name = self.PPE_CLASSES[class_idx]
-                        if cls_name in self.VIOLATION_CLASSES:
-                            confidence = float(box.conf[0])
-                            bbox = box.xyxy[0].tolist()
-                            violation = self._save_violation(frame, bbox, camera_obj, cls_name, confidence)
-                            if violation:
-                                self._broadcast_violation(violation)
-                                violations.append(violation)
+                    cls_name = self.PPE_CLASSES.get(class_idx) or result.names.get(class_idx, '')
+                    if cls_name in self.VIOLATION_CLASSES:
+                        confidence = float(box.conf[0])
+                        bbox = box.xyxy[0].tolist()
+                        violation = self._save_violation(frame, bbox, camera_obj, cls_name, confidence)
+                        if violation:
+                            self._broadcast_violation(violation)
+                            violations.append(violation)
         except Exception as e:
             logger.error(f"Error processing frame: {e}")
         return violations

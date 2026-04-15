@@ -5,8 +5,9 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
 import { getCameras, createCamera, updateCamera, deleteCamera, startDetection, stopDetection } from '../api/cameras';
 import toast from 'react-hot-toast';
+import { IconStop, IconPlay } from '../components/Icons';
 
-const defaultForm = { name: '', rtsp_url: '', zone: '', location: '', is_active: true };
+const defaultForm = { name: '', rtsp_url: '', stream_url: '', zone: '', location: '', is_active: true };
 
 export default function Cameras() {
   const [cameras, setCameras] = useState([]);
@@ -24,7 +25,7 @@ export default function Cameras() {
 
   const openAdd = () => { setForm(defaultForm); setEditId(null); setShowModal(true); };
   const openEdit = (cam) => {
-    setForm({ name: cam.name, rtsp_url: cam.rtsp_url, zone: cam.zone, location: cam.location, is_active: cam.is_active });
+    setForm({ name: cam.name, rtsp_url: cam.rtsp_url, stream_url: cam.stream_url || '', zone: cam.zone, location: cam.location, is_active: cam.is_active });
     setEditId(cam.id);
     setShowModal(true);
   };
@@ -69,7 +70,7 @@ export default function Cameras() {
           </div>
           <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
             {loading ? <LoadingSpinner /> : cameras.length === 0 ? (
-              <EmptyState message="No cameras added yet" icon="📹" action={openAdd} actionLabel="Add Camera" />
+              <EmptyState message="No cameras added yet" action={openAdd} actionLabel="Add Camera" />
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-slate-50">
@@ -93,8 +94,8 @@ export default function Cameras() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           {cam.is_active && (
-                            <button onClick={() => handleToggle(cam)} className={`text-xs px-2 py-1 rounded font-medium ${cam.is_detecting ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
-                              {cam.is_detecting ? '⏹' : '▶'}
+                            <button onClick={() => handleToggle(cam)} className={`flex items-center gap-1 text-xs px-2 py-1 rounded font-medium ${cam.is_detecting ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                              {cam.is_detecting ? <IconStop className="w-3 h-3" /> : <IconPlay className="w-3 h-3" />}
                             </button>
                           )}
                           <button onClick={() => openEdit(cam)} className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded font-medium">Edit</button>
@@ -115,12 +116,13 @@ export default function Cameras() {
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="font-bold text-slate-900 text-lg">{editId ? 'Edit Camera' : 'Add Camera'}</h3>
-                <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+                <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
               </div>
               <form onSubmit={handleSave} className="space-y-4">
                 {[
                   { label: 'Name *', key: 'name', placeholder: 'Main Entrance Camera' },
-                  { label: 'RTSP URL *', key: 'rtsp_url', placeholder: 'rtsp://...' },
+                  { label: 'RTSP URL *', key: 'rtsp_url', placeholder: 'rtsp://192.168.x.x:8080/h264_ulaw.sdp' },
+                  { label: 'Stream URL (для просмотра)', key: 'stream_url', placeholder: 'http://192.168.x.x:8080/video' },
                   { label: 'Zone *', key: 'zone', placeholder: 'Zone A' },
                   { label: 'Location', key: 'location', placeholder: 'Building 1, Floor 2' },
                 ].map(field => (

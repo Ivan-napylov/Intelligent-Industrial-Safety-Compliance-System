@@ -1,15 +1,18 @@
 import React from 'react';
+import { IconAlert } from '../Icons';
 
 export default function ErrorState({ message = 'An error occurred', onRetry }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 p-12 text-center">
-      <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center text-3xl">⚠️</div>
+    <div className="flex flex-col items-center justify-center gap-4 p-16 text-center">
+      <div className="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center">
+        <IconAlert className="w-7 h-7 text-red-500" />
+      </div>
       <div>
-        <h3 className="text-lg font-semibold text-slate-800">Something went wrong</h3>
-        <p className="text-slate-500 text-sm mt-1">{message}</p>
+        <h3 className="text-sm font-semibold text-slate-700">Something went wrong</h3>
+        <p className="text-slate-400 text-sm mt-1">{message}</p>
       </div>
       {onRetry && (
-        <button onClick={onRetry} className="btn-primary">Try again</button>
+        <button onClick={onRetry} className="btn-secondary">Try again</button>
       )}
     </div>
   );

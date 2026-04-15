@@ -7,6 +7,7 @@ import ErrorState from '../components/common/ErrorState';
 import { getViolation, reviewViolation } from '../api/violations';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
+import { IconAlert, IconCamera, IconCheckCircle } from '../components/Icons';
 
 export default function ViolationDetail() {
   const { id } = useParams();
@@ -46,9 +47,9 @@ export default function ViolationDetail() {
           {violation.snapshot_url ? (
             <img src={violation.snapshot_url} alt="violation" className="max-w-full max-h-96 object-contain rounded-lg" />
           ) : (
-            <div className="text-center text-slate-400">
-              <div className="text-6xl mb-3">📷</div>
-              <p>No snapshot available</p>
+            <div className="text-center text-slate-500">
+              <IconCamera className="w-12 h-12 mx-auto mb-2 text-slate-600" />
+              <p className="text-sm">No snapshot available</p>
             </div>
           )}
         </div>
@@ -69,8 +70,8 @@ export default function ViolationDetail() {
       <div className="space-y-4">
         <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${violation.ppe_type.startsWith('no-') ? 'bg-red-100' : 'bg-blue-100'}`}>
-              ⚠️
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${violation.ppe_type.startsWith('no-') ? 'bg-red-100' : 'bg-blue-100'}`}>
+              <IconAlert className={`w-6 h-6 ${violation.ppe_type.startsWith('no-') ? 'text-red-500' : 'text-blue-500'}`} />
             </div>
             <div>
               <h2 className="font-bold text-slate-900">{violation.ppe_type}</h2>
@@ -99,11 +100,12 @@ export default function ViolationDetail() {
         {/* Actions */}
         <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 space-y-3">
           {!violation.is_reviewed && (user?.role === 'admin' || user?.role === 'safety_officer') && (
-            <button onClick={handleReview} disabled={reviewing} className="w-full btn-primary py-3 disabled:opacity-50">
-              {reviewing ? 'Marking...' : '✅ Mark as Reviewed'}
+            <button onClick={handleReview} disabled={reviewing} className="w-full btn-primary py-2.5 disabled:opacity-50 flex items-center justify-center gap-2">
+              <IconCheckCircle className="w-4 h-4" />
+              {reviewing ? 'Marking...' : 'Mark as reviewed'}
             </button>
           )}
-          <button onClick={() => navigate(-1)} className="w-full btn-secondary py-3">← Back to Violations</button>
+          <button onClick={() => navigate(-1)} className="w-full btn-secondary py-2.5">Back to violations</button>
         </div>
       </div>
     </div>

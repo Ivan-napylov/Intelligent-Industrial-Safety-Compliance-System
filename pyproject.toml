@@ -4,7 +4,10 @@ version = "1.0.0"
 description = "Intelligent Industrial Safety Compliance System — PPE Detection"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "huggingface-hub>=1.10.2",
+    "ultralytics>=8.4.37",
+]
 
 # This root pyproject.toml is for the repo itself.
 # The actual backend dependencies are in backend/pyproject.toml

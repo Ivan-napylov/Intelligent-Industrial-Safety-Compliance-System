@@ -5,17 +5,23 @@ from apps.users.models import CustomUser
 
 class Violation(models.Model):
     PPE_TYPES = [
-        ('helmet', 'Helmet'),
-        ('vest', 'Safety Vest'),
-        ('goggles', 'Goggles'),
-        ('gloves', 'Gloves'),
-        ('boots', 'Safety Boots'),
-        ('mask', 'Face Mask'),
-        ('no-helmet', 'No Helmet'),
-        ('no-vest', 'No Vest'),
+        ('Fall-Detected', 'Fall Detected'),
+        ('Gloves', 'Gloves'),
+        ('Goggles', 'Goggles'),
+        ('Hardhat', 'Hardhat'),
+        ('Ladder', 'Ladder'),
+        ('Mask', 'Mask'),
+        ('NO-Gloves', 'No Gloves'),
+        ('NO-Goggles', 'No Goggles'),
+        ('NO-Hardhat', 'No Hardhat'),
+        ('NO-Mask', 'No Mask'),
+        ('NO-Safety Vest', 'No Safety Vest'),
+        ('Person', 'Person'),
+        ('Safety Cone', 'Safety Cone'),
+        ('Safety Vest', 'Safety Vest'),
     ]
     camera = models.ForeignKey(Camera, on_delete=models.CASCADE, related_name='violations')
-    ppe_type = models.CharField(choices=PPE_TYPES, max_length=20)
+    ppe_type = models.CharField(choices=PPE_TYPES, max_length=50)
     confidence = models.FloatField()
     snapshot = models.ImageField(upload_to='violations/%Y/%m/%d/', blank=True, null=True)
     bbox = models.JSONField(default=dict)

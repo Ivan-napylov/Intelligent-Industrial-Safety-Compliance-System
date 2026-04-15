@@ -8,7 +8,7 @@ class CameraSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Camera
-        fields = ['id', 'name', 'rtsp_url', 'zone', 'location', 'is_active',
+        fields = ['id', 'name', 'rtsp_url', 'stream_url', 'zone', 'location', 'is_active',
                   'is_detecting', 'created_by', 'created_by_name',
                   'violations_count', 'created_at', 'updated_at']
         read_only_fields = ['id', 'created_by', 'created_at', 'updated_at']
@@ -25,4 +25,4 @@ class CameraSerializer(serializers.ModelSerializer):
 class CameraCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Camera
-        fields = ['name', 'rtsp_url', 'zone', 'location', 'is_active']
+        fields = ['name', 'rtsp_url', 'stream_url', 'zone', 'location', 'is_active']
